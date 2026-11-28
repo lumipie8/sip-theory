@@ -39,7 +39,7 @@ export default function RootLayout({
       lang="id"
       className={`${syne.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#F6F5F1] text-[#141413] font-[family-name:var(--font-plus-jakarta)] antialiased selection:bg-[#141413] selection:text-white">
+      <body className="bg-[#09090B] font-[family-name:var(--font-plus-jakarta)] text-zinc-100 antialiased selection:bg-[#C6A46A] selection:text-[#09090B]">
         <CommerceHydrator />
         <Navbar />
         {children}

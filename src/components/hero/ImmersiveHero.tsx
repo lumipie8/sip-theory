@@ -53,9 +53,8 @@ export default function ImmersiveHero() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [activeIndex, products, setActiveProduct]);
 
-  const isLight = product.theme.isLightSurface;
-  const textPrimary = isLight ? "text-[#141413]" : "text-white";
-  const textSecondary = isLight ? "text-[#141413]/75" : "text-white/75";
+  const textPrimary = "text-zinc-100";
+  const textSecondary = "text-zinc-400";
   const unitPrice =
     product.basePrice + (size === "Large" ? product.largeUpcharge : 0);
 
@@ -73,9 +72,9 @@ export default function ImmersiveHero() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden px-0 pb-8 pt-24 transition-colors duration-700"
+      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#09090B] px-0 pb-8 pt-24 text-zinc-100 transition-colors duration-700"
       style={{
-        background: `radial-gradient(circle at 50% 45%, ${product.theme.shaderC}55 0%, transparent 42%), linear-gradient(135deg, ${product.theme.shaderA}, ${product.theme.shaderB})`,
+        background: `radial-gradient(circle at 50% 48%, ${product.theme.shaderC}66 0%, transparent 44%), linear-gradient(135deg, ${product.theme.shaderA}, ${product.theme.shaderB})`,
       }}
     >
       <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center overflow-hidden">
@@ -83,7 +82,7 @@ export default function ImmersiveHero() {
           <motion.span
             key={product.id}
             initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: isLight ? 0.12 : 0.14, scale: 1, y: 0 }}
+            animate={{ opacity: 0.14, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 1.06, y: -20 }}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
             className={`font-[family-name:var(--font-syne)] text-[22vw] font-extrabold uppercase tracking-tighter select-none whitespace-nowrap ${textPrimary}`}
@@ -93,8 +92,8 @@ export default function ImmersiveHero() {
         </AnimatePresence>
       </div>
 
-      <div className="relative z-10 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 lg:grid-cols-12">
-        <div className="lg:col-span-4 space-y-5">
+      <div className="relative z-10 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 lg:grid-cols-12 lg:gap-4">
+        <div className="space-y-5 lg:col-span-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={product.id}
@@ -106,11 +105,7 @@ export default function ImmersiveHero() {
             >
               <div className="flex items-center gap-3">
                 <span
-                  className={`tabular-nums-mono font-[family-name:var(--font-jetbrains)] text-xs font-semibold px-2.5 py-1 rounded-full border ${
-                    isLight
-                      ? "border-black/20 text-[#141413]"
-                      : "border-white/25 text-white"
-                  }`}
+                  className="tabular-nums-mono rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-xs font-semibold text-zinc-100"
                 >
                   {product.indexNumber} / 0{products.length}
                 </span>
@@ -138,11 +133,7 @@ export default function ImmersiveHero() {
                 {product.ingredients.map((ing) => (
                   <span
                     key={ing}
-                    className={`rounded-full px-3 py-1 text-xs font-medium backdrop-blur-md ${
-                      isLight
-                        ? "bg-black/10 text-[#141413] border border-black/10"
-                        : "bg-white/12 text-white border border-white/15"
-                    }`}
+                    className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300 backdrop-blur-md"
                   >
                     {ing}
                   </span>
@@ -165,42 +156,32 @@ export default function ImmersiveHero() {
           </AnimatePresence>
         </div>
 
-        <div className="relative h-[330px] sm:h-[390px] lg:col-span-4 lg:h-[500px]">
+        <div className="relative h-[380px] touch-pan-y sm:h-[470px] lg:col-span-6 lg:h-[620px]">
           <HeroCanvas theme={product.theme} active={isVisible} />
           <span
-            className={`absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] uppercase tracking-[0.22em] px-3 py-1 rounded-full backdrop-blur-sm ${
-              isLight
-                ? "bg-black/10 text-[#141413]/70"
-                : "bg-white/10 text-white/70"
-            }`}
+            className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-zinc-950/60 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-zinc-400 backdrop-blur-sm"
           >
             Interactive 3D Render • Stok {product.stock} cup
           </span>
         </div>
 
-        <div className="lg:col-span-4">
-          <div
-            className={`rounded-3xl p-6 transition-all duration-500 ${
-              isLight
-                ? "liquid-glass-dark text-white"
-                : "liquid-glass text-white"
-            }`}
-          >
+        <div className="lg:col-span-3">
+          <div className="liquid-glass-dark rounded-3xl p-6 text-zinc-100 transition-all duration-500">
             <div className="flex items-center justify-between border-b border-white/15 pb-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-white/65">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                   Quick Craft
                 </p>
                 <h2 className="font-[family-name:var(--font-syne)] text-lg font-bold">
                   Customize Cup
                 </h2>
               </div>
-              <Sparkles className="h-4 w-4 text-white/75" />
+              <Sparkles className="h-4 w-4 text-zinc-300" />
             </div>
 
             <div className="mt-5 space-y-4 text-xs">
               <div>
-                <label className="mb-1.5 block uppercase tracking-wider text-white/70">
+                <label className="mb-1.5 block uppercase tracking-wider text-zinc-400">
                   Size
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -211,8 +192,8 @@ export default function ImmersiveHero() {
                       onClick={() => setSize(s)}
                       className={`rounded-xl py-2.5 px-3 font-semibold transition ${
                         size === s
-                          ? "bg-white text-[#141413]"
-                          : "bg-white/10 text-white hover:bg-white/20"
+                          ? "bg-[#C6A46A] text-[#09090B]"
+                            : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
                       }`}
                     >
                       {s}{" "}
@@ -223,7 +204,7 @@ export default function ImmersiveHero() {
               </div>
 
               <div>
-                <label className="mb-1.5 block uppercase tracking-wider text-white/70">
+                <label className="mb-1.5 block uppercase tracking-wider text-zinc-400">
                   Ice
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -235,8 +216,8 @@ export default function ImmersiveHero() {
                         onClick={() => setIce(lvl)}
                         className={`rounded-xl py-2 px-2 font-medium transition ${
                           ice === lvl
-                            ? "bg-white text-[#141413]"
-                            : "bg-white/10 text-white hover:bg-white/20"
+                            ? "bg-[#C6A46A] text-[#09090B]"
+                            : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
                         }`}
                       >
                         {lvl.replace(" Ice", "")}
@@ -247,7 +228,7 @@ export default function ImmersiveHero() {
               </div>
 
               <div>
-                <label className="mb-1.5 block uppercase tracking-wider text-white/70">
+                <label className="mb-1.5 block uppercase tracking-wider text-zinc-400">
                   Sweetness
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -258,8 +239,8 @@ export default function ImmersiveHero() {
                       onClick={() => setSugar(sg)}
                       className={`tabular-nums-mono font-[family-name:var(--font-jetbrains)] rounded-xl py-2 font-medium transition ${
                         sugar === sg
-                          ? "bg-white text-[#141413]"
-                          : "bg-white/10 text-white hover:bg-white/20"
+                          ? "bg-[#C6A46A] text-[#09090B]"
+                          : "border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10"
                       }`}
                     >
                       {sg}
@@ -269,11 +250,12 @@ export default function ImmersiveHero() {
               </div>
 
               <div className="pt-2 flex items-center gap-3">
-                <div className="flex items-center rounded-2xl bg-white/12 p-1">
+                <div className="flex items-center rounded-2xl border border-white/10 bg-white/5 p-1">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="p-2 hover:bg-white/15 rounded-xl"
+                    aria-label="Kurangi jumlah"
+                    className="rounded-xl p-2 text-zinc-300 hover:bg-white/10 hover:text-zinc-100"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -285,7 +267,8 @@ export default function ImmersiveHero() {
                     onClick={() =>
                       setQuantity((q) => Math.min(product.stock, q + 1))
                     }
-                    className="p-2 hover:bg-white/15 rounded-xl"
+                    aria-label="Tambah jumlah"
+                    className="rounded-xl p-2 text-zinc-300 hover:bg-white/10 hover:text-zinc-100"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -295,7 +278,7 @@ export default function ImmersiveHero() {
                   type="button"
                   disabled={product.stock === 0}
                   onClick={handleAdd}
-                  className="flex-1 rounded-2xl bg-white py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-[#141413] transition hover:bg-white/90 active:scale-[0.98] disabled:opacity-40"
+                  className="flex-1 rounded-2xl bg-[#C6A46A] px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-[#09090B] transition hover:bg-[#D8BD8E] active:scale-[0.98] disabled:opacity-40"
                 >
                   {product.stock === 0
                     ? "Sold Out"
@@ -321,11 +304,7 @@ export default function ImmersiveHero() {
                   .id,
               )
             }
-            className={`rounded-full p-2.5 border transition ${
-              isLight
-                ? "border-black/20 text-[#141413]"
-                : "border-white/25 text-white"
-            }`}
+            className="rounded-full border border-white/15 p-2.5 text-zinc-300 transition hover:border-[#C6A46A] hover:text-zinc-100"
             aria-label="Previous flavor"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -335,11 +314,7 @@ export default function ImmersiveHero() {
             onClick={() =>
               setActiveProduct(products[(activeIndex + 1) % products.length].id)
             }
-            className={`rounded-full p-2.5 border transition ${
-              isLight
-                ? "border-black/20 text-[#141413]"
-                : "border-white/25 text-white"
-            }`}
+            className="rounded-full border border-white/15 p-2.5 text-zinc-300 transition hover:border-[#C6A46A] hover:text-zinc-100"
             aria-label="Next flavor"
           >
             <ChevronRight className="h-4 w-4" />
@@ -356,11 +331,17 @@ export default function ImmersiveHero() {
                 onClick={() => setActiveProduct(item.id)}
                 className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#141413] text-white shadow-lg scale-105"
-                    : isLight
-                      ? "bg-black/10 text-[#141413] hover:bg-black/20"
-                      : "bg-white/15 text-white hover:bg-white/25 backdrop-blur-md"
+                    ? "border-transparent shadow-lg scale-105"
+                    : "border border-white/10 bg-white/5 text-zinc-300 backdrop-blur-md hover:bg-white/10"
                 }`}
+                style={
+                  active
+                    ? {
+                        backgroundColor: item.theme.accentColor,
+                        color: "#09090B",
+                      }
+                    : undefined
+                }
               >
                 <span
                   className="h-2.5 w-2.5 rounded-full"

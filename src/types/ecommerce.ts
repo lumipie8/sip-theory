@@ -13,14 +13,17 @@ export type ProductCategory =
   | "Artisan Coffee"
   | "Fruit Infusion";
 
-export interface ProductTheme {
+export interface FlavorTheme {
   isLightSurface: boolean;
   watermarkText: string;
   liquidColor: string;
+  accentColor: string;
   shaderA: string;
   shaderB: string;
   shaderC: string;
 }
+
+export type ProductTheme = FlavorTheme;
 
 export interface Product {
   id: string;
