@@ -1,486 +1,174 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import React, { useMemo, useRef } from "react";
 import {
-  ContactShadows,
-  Environment,
-  Float,
-  Lightformer,
-  OrbitControls,
-  RoundedBox,
-  Sparkles,
-} from "@react-three/drei";
-import * as THREE from "three";
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { FlavorTheme } from "@/types/ecommerce";
 
-const vertexShader = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const fragmentShader = `
-  uniform float uTime;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  uniform vec3 uAccent;
-  varying vec2 vUv;
-
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float dist = length(p * vec2(0.85, 1.05));
-    float wave = sin(p.x * 2.4 + uTime * 0.45) * cos(p.y * 2.2 - uTime * 0.35);
-
-    // Studio obsidian dark base dengan ambient glow sesuai varian rasa
-    vec3 obsidian = vec3(0.032, 0.032, 0.042);
-    vec3 mood = mix(uColorA, uColorB, smoothstep(-0.8, 0.8, wave)) * 0.38;
-    float spotlight = smoothstep(1.35, 0.15, dist);
-
-    vec3 finalColor = mix(obsidian, obsidian + mood, spotlight);
-    finalColor += uAccent * pow(max(0.0, 1.0 - dist * 1.15), 3.0) * 0.22;
-
-    gl_FragColor = vec4(finalColor, 1.0);
-  }
-`;
-
-function StudioDarkBackdrop({ theme }: { theme: FlavorTheme }) {
-  const matRef = useRef<THREE.ShaderMaterial>(null);
-
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uColorA: { value: new THREE.Color(theme.shaderA) },
-      uColorB: { value: new THREE.Color(theme.shaderB) },
-      uAccent: { value: new THREE.Color(theme.accentColor) },
-    }),
-    [theme.accentColor, theme.shaderA, theme.shaderB],
-  );
-
-  const targetA = useMemo(
-    () => new THREE.Color(theme.shaderA),
-    [theme.shaderA],
-  );
-  const targetB = useMemo(
-    () => new THREE.Color(theme.shaderB),
-    [theme.shaderB],
-  );
-  const targetAccent = useMemo(
-    () => new THREE.Color(theme.accentColor),
-    [theme.accentColor],
-  );
-
-  useFrame((_, delta) => {
-    if (!matRef.current) return;
-    matRef.current.uniforms.uTime.value += delta;
-    matRef.current.uniforms.uColorA.value.lerp(targetA, 0.06);
-    matRef.current.uniforms.uColorB.value.lerp(targetB, 0.06);
-    matRef.current.uniforms.uAccent.value.lerp(targetAccent, 0.06);
-  });
-
-  return (
-    <mesh position={[0, 0, -4.5]} scale={[20, 14, 1]}>
-      <planeGeometry args={[1, 1, 32, 32]} />
-      <shaderMaterial
-        ref={matRef}
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        uniforms={uniforms}
-      />
-    </mesh>
-  );
-}
-
-// Membuat profil gelas berkontur realistis dengan ketebalan dasar
-function createCupLathePoints(
-  scaleRadius = 1,
-  bottomOffset = 0,
-): THREE.Vector2[] {
-  return [
-    new THREE.Vector2(0.0, -1.25 + bottomOffset),
-    new THREE.Vector2(0.56 * scaleRadius, -1.25 + bottomOffset),
-    new THREE.Vector2(0.61 * scaleRadius, -1.18 + bottomOffset),
-    new THREE.Vector2(0.66 * scaleRadius, -0.85),
-    new THREE.Vector2(0.76 * scaleRadius, 0.15),
-    new THREE.Vector2(0.86 * scaleRadius, 1.05),
-    new THREE.Vector2(0.9 * scaleRadius, 1.12),
-    new THREE.Vector2(0.87 * scaleRadius, 1.14),
-  ];
-}
-
-// Tekstur organik pusaran minuman + sablon tipografi pada gelas
-function useProceduralTextures(liquidHex: string, labelCode: string) {
-  return useMemo(() => {
-    // 1. Tekstur pusaran cairan & crema
-    const liqCanvas = document.createElement("canvas");
-    liqCanvas.width = 512;
-    liqCanvas.height = 512;
-    const ctx = liqCanvas.getContext("2d")!;
-    ctx.fillStyle = liquidHex;
-    ctx.fillRect(0, 0, 512, 512);
-
-    for (let i = 0; i < 42; i++) {
-      const y = (i / 42) * 512;
-      const alpha = 0.04 + (i % 5) * 0.015;
-      ctx.fillStyle =
-        i % 2 === 0
-          ? `rgba(255,255,255,${alpha})`
-          : `rgba(0,0,0,${alpha * 1.4})`;
-      ctx.beginPath();
-      ctx.ellipse(
-        256 + Math.sin(i * 0.7) * 90,
-        y,
-        240,
-        14 + (i % 4) * 5,
-        Math.sin(i) * 0.15,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
-    const liquidTex = new THREE.CanvasTexture(liqCanvas);
-    liquidTex.wrapS = THREE.RepeatWrapping;
-    liquidTex.wrapT = THREE.RepeatWrapping;
-
-    // 2. Tekstur sablon minimalis pada gelas
-    const printCanvas = document.createElement("canvas");
-    printCanvas.width = 1024;
-    printCanvas.height = 512;
-    const pCtx = printCanvas.getContext("2d")!;
-    pCtx.clearRect(0, 0, 1024, 512);
-
-    pCtx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    pCtx.lineWidth = 2;
-    pCtx.strokeRect(390, 175, 244, 150);
-
-    pCtx.fillStyle = "rgba(255, 255, 255, 0.88)";
-    pCtx.font = "700 26px sans-serif";
-    pCtx.textAlign = "center";
-    pCtx.fillText("SIP THEORY", 512, 222);
-
-    pCtx.fillStyle = "rgba(255, 255, 255, 0.55)";
-    pCtx.font = "500 13px monospace";
-    pCtx.fillText(`LAB SERIES // ${labelCode}`, 512, 252);
-    pCtx.fillText("COLD EXTRACTION • 350ML", 512, 295);
-
-    const printTex = new THREE.CanvasTexture(printCanvas);
-    return { liquidTex, printTex };
-  }, [liquidHex, labelCode]);
-}
-
-function CondensationDroplets() {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const count = 220;
-
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const droplets = useMemo(() => {
-    const items = [];
-    for (let i = 0; i < count; i++) {
-      const t = ((i * 73) % 100) / 100; // tinggi relatif -0.95 s/d 0.85
-      const y = -0.95 + t * 1.8;
-      const angle = i * 2.39996; // golden angle distribution
-      const radiusAtY = 0.65 + ((y + 1.1) / 2.2) * 0.215;
-      const scale = 0.011 + ((i * 19) % 10) * 0.0018;
-      items.push({
-        x: Math.cos(angle) * radiusAtY,
-        y,
-        z: Math.sin(angle) * radiusAtY,
-        scale,
-        angle,
-      });
-    }
-    return items;
-  }, []);
-
-  React.useLayoutEffect(() => {
-    if (!meshRef.current) return;
-    droplets.forEach((d, idx) => {
-      dummy.position.set(d.x, d.y, d.z);
-      dummy.rotation.set(0, -d.angle, 0);
-      dummy.scale.set(d.scale, d.scale * 1.35, d.scale * 0.65);
-      dummy.updateMatrix();
-      meshRef.current!.setMatrixAt(idx, dummy.matrix);
-    });
-    meshRef.current.instanceMatrix.needsUpdate = true;
-  }, [droplets, dummy]);
-
-  return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 12, 12]} />
-      <meshPhysicalMaterial
-        color="#ffffff"
-        transmission={0.94}
-        roughness={0.03}
-        ior={1.33}
-        thickness={0.12}
-        reflectivity={1}
-      />
-    </instancedMesh>
-  );
-}
-
-function PhotorealisticBeverageCup({ theme }: { theme: FlavorTheme }) {
-  const cupGroup = useRef<THREE.Group>(null);
-  const liquidMat = useRef<THREE.MeshPhysicalMaterial>(null);
-  const targetColor = useMemo(
-    () => new THREE.Color(theme.liquidColor),
-    [theme.liquidColor],
-  );
-
-  const outerPoints = useMemo(() => createCupLathePoints(1, 0), []);
-  const innerLiquidPoints = useMemo(
-    () => createCupLathePoints(0.935, 0.12),
-    [],
-  );
-  const { liquidTex, printTex } = useProceduralTextures(
-    theme.liquidColor,
-    theme.watermarkText,
-  );
-  const liquidTextureRef = useRef(liquidTex);
-
-  useEffect(() => {
-    liquidTextureRef.current = liquidTex;
-  }, [liquidTex]);
-
-  useFrame((state, delta) => {
-    if (cupGroup.current) {
-      cupGroup.current.position.y =
-        Math.sin(state.clock.elapsedTime * 1.4) * 0.06;
-    }
-    if (liquidMat.current) {
-      liquidMat.current.color.lerp(targetColor, 0.08);
-    }
-    liquidTextureRef.current.offset.x += delta * 0.015;
-  });
-
-  return (
-    <Float speed={1.5} rotationIntensity={0.14} floatIntensity={0.28}>
-      <group
-        ref={cupGroup}
-        rotation={[0.08, -0.35, -0.04]}
-        position={[0, -0.05, 0]}
-      >
-        {/* 1. Gelas Kaca Luar Berkontur (PBR Transmission + Specular Rim) */}
-        <mesh castShadow receiveShadow>
-          <latheGeometry args={[outerPoints, 64]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transmission={0.95}
-            transparent
-            opacity={1}
-            roughness={0.05}
-            metalness={0.02}
-            ior={1.5}
-            thickness={0.32}
-            clearcoat={1}
-            clearcoatRoughness={0.04}
-            envMapIntensity={2.1}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-
-        {/* 2. Sablon Tipografi Studio pada Dinding Gelas */}
-        <mesh position={[0, -0.05, 0]} rotation={[0, 0.35, 0]}>
-          <cylinderGeometry args={[0.818, 0.695, 1.35, 64, 1, true]} />
-          <meshStandardMaterial
-            map={printTex}
-            transparent
-            opacity={0.92}
-            roughness={0.25}
-            depthWrite={false}
-          />
-        </mesh>
-
-        {/* 3. Cairan Minuman Berlapis dengan Tekstur Pusaran */}
-        <mesh scale={[1, 0.86, 1]} position={[0, -0.14, 0]}>
-          <latheGeometry args={[innerLiquidPoints, 64]} />
-          <meshPhysicalMaterial
-            ref={liquidMat}
-            map={liquidTex}
-            color={theme.liquidColor}
-            roughness={0.14}
-            transmission={0.32}
-            thickness={1.1}
-            ior={1.34}
-            clearcoat={0.75}
-            sheen={0.4}
-            sheenColor={theme.accentColor}
-          />
-        </mesh>
-
-        {/* 4. Lapisan Micro-Foam / Crema Permukaan Atas */}
-        <mesh position={[0, 0.83, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.805, 64]} />
-          <meshStandardMaterial
-            map={liquidTex}
-            color="#F5EFE6"
-            roughness={0.55}
-            metalness={0.02}
-          />
-        </mesh>
-
-        {/* 5. Es Batu Kristal Ber-bevel dengan Refraksi */}
-        {[
-          [-0.24, 0.72, 0.22, [0.42, 0.3, 0.2]],
-          [0.26, 0.66, -0.18, [-0.35, 0.6, 0.4]],
-          [-0.02, 0.78, -0.26, [0.25, -0.4, 0.5]],
-          [0.14, 0.62, 0.28, [0.55, 0.2, -0.3]],
-        ].map(([x, y, z, rot], idx) => (
-          <RoundedBox
-            key={idx}
-            args={[0.31, 0.29, 0.31]}
-            radius={0.045}
-            smoothness={4}
-            position={[x as number, y as number, z as number]}
-            rotation={rot as [number, number, number]}
-          >
-            <meshPhysicalMaterial
-              color="#f8fafc"
-              transmission={0.88}
-              roughness={0.1}
-              ior={1.31}
-              thickness={0.75}
-              envMapIntensity={2}
-            />
-          </RoundedBox>
-        ))}
-
-        {/* 6. Tutup Dome Kaca Bening + Rim Cincin */}
-        <mesh position={[0, 1.13, 0]}>
-          <sphereGeometry
-            args={[0.885, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2.15]}
-          />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transmission={0.95}
-            roughness={0.04}
-            ior={1.49}
-            thickness={0.18}
-            clearcoat={1}
-            envMapIntensity={2.3}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-        <mesh position={[0, 1.13, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.885, 0.022, 16, 64]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transmission={0.85}
-            roughness={0.08}
-            ior={1.5}
-          />
-        </mesh>
-
-        {/* 7. Sedotan Titanium Brushed Dark Chrome */}
-        <mesh position={[0.16, 1.05, 0.06]} rotation={[0.06, 0, -0.16]}>
-          <cylinderGeometry args={[0.048, 0.048, 2.75, 32]} />
-          <meshStandardMaterial
-            color="#27272A"
-            metalness={0.92}
-            roughness={0.18}
-          />
-        </mesh>
-
-        {/* 8. 220 Butir Embun Kondensasi Dingin */}
-        <CondensationDroplets />
-      </group>
-    </Float>
-  );
+interface HeroStudioStageProps {
+  imageSrc: string;
+  productName: string;
+  theme: FlavorTheme;
+  onSwipeNext?: () => void;
+  onSwipePrev?: () => void;
 }
 
 export default function HeroCanvas({
+  imageSrc,
+  productName,
   theme,
-  active,
-}: {
-  theme: FlavorTheme;
-  active: boolean;
-}) {
+  onSwipeNext,
+  onSwipePrev,
+}: HeroStudioStageProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Interactive 3D tilt tracking
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const springConfig = { stiffness: 180, damping: 22, mass: 0.6 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-11, 11]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [9, -9]);
+  const glowX = useTransform(smoothX, [-0.5, 0.5], [-24, 24]);
+  const glowY = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx);
+    mouseY.set(ny);
+  };
+
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Generate 26 deterministic lightweight ambient sparkles
+  const sparkles = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => ({
+        id: i,
+        left: `${((i * 37) % 86) + 7}%`,
+        top: `${((i * 53) % 82) + 9}%`,
+        size: (i % 3) + 2,
+        duration: 2.8 + (i % 4) * 0.75,
+        delay: (i % 6) * 0.35,
+      })),
+    [],
+  );
+
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      frameloop={active ? "always" : "never"}
-      camera={{ position: [0, 0.15, 4.95], fov: 38 }}
-      gl={{
-        antialias: true,
-        toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.15,
-      }}
-      className="h-full w-full cursor-grab active:cursor-grabbing"
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{ perspective: 1100 }}
+      className="relative flex h-full w-full select-none items-center justify-center overflow-visible"
     >
-      <color attach="background" args={["#08080A"]} />
-      <ambientLight intensity={0.35} />
-      <spotLight
-        position={[4, 7, 5]}
-        angle={0.45}
-        penumbra={0.8}
-        intensity={2.8}
-        color="#ffffff"
-      />
-      <pointLight
-        position={[-4.5, 1.5, -2]}
-        intensity={2.2}
-        color={theme.accentColor}
-      />
-      <pointLight position={[3.5, -2, 2.5]} intensity={1.4} color="#cbd5e1" />
-
-      {/* Studio Softbox Lighting Rig untuk pantulan kaca fotorealistis */}
-      <Environment resolution={256}>
-        <Lightformer
-          form="rect"
-          intensity={3.2}
-          color="#ffffff"
-          scale={[2.2, 8, 1]}
-          position={[-4.5, 1.5, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.6}
-          color={theme.accentColor}
-          scale={[2.5, 7, 1]}
-          position={[4.5, 1, 1.5]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={2.4}
-          color="#f8fafc"
-          scale={[4, 4, 1]}
-          position={[0, 5.5, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-      </Environment>
-
-      <StudioDarkBackdrop theme={theme} />
-      <PhotorealisticBeverageCup theme={theme} />
-
-      <Sparkles
-        count={22}
-        scale={[4.8, 3.6, 2.5]}
-        size={1.8}
-        speed={0.25}
-        opacity={0.45}
-        color={theme.accentColor}
+      {/* Seamless Studio Radial Ambient Glow (Tanpa Kotak/Border) */}
+      <motion.div
+        style={{
+          x: glowX,
+          y: glowY,
+          background: `radial-gradient(circle, ${theme.accentColor}33 0%, ${theme.liquidColor}1A 45%, transparent 72%)`,
+        }}
+        className="pointer-events-none absolute h-[320px] w-[320px] rounded-full blur-3xl transition-colors duration-700 sm:h-[420px] sm:w-[420px]"
       />
 
-      <OrbitControls
-        enableZoom={false}
-        enablePan={false}
-        autoRotate
-        autoRotateSpeed={0.85}
-        minPolarAngle={Math.PI / 2.5}
-        maxPolarAngle={Math.PI / 1.85}
-      />
+      {/* Lightweight Ambient Sparkles */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {sparkles.map((sp) => (
+          <motion.span
+            key={sp.id}
+            style={{
+              left: sp.left,
+              top: sp.top,
+              width: sp.size,
+              height: sp.size,
+              backgroundColor: theme.accentColor,
+              boxShadow: `0 0 ${sp.size * 3}px ${theme.accentColor}`,
+            }}
+            animate={{
+              opacity: [0.15, 0.85, 0.15],
+              y: [0, -14, 0],
+              scale: [0.85, 1.25, 0.85],
+            }}
+            transition={{
+              duration: sp.duration,
+              delay: sp.delay,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute rounded-full"
+          />
+        ))}
+      </div>
 
-      <ContactShadows
-        position={[0, -1.58, 0]}
-        opacity={0.65}
-        scale={5.5}
-        blur={2.2}
-        color="#000000"
-      />
-    </Canvas>
+      {/* Floating Cutout Product Render + Swipe Gesture */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={imageSrc}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.18}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -55 && onSwipeNext) onSwipeNext();
+            if (info.offset.x > 55 && onSwipePrev) onSwipePrev();
+          }}
+          initial={{ opacity: 0, scale: 0.9, y: 24, rotate: -3 }}
+          animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+          exit={{ opacity: 0, scale: 0.92, y: -20, rotate: 3 }}
+          transition={{ type: "spring", stiffness: 240, damping: 24 }}
+          style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+          className="relative z-10 flex cursor-grab items-center justify-center active:cursor-grabbing"
+        >
+          {/* Continuous Organic Levitation Loop */}
+          <motion.div
+            animate={{
+              y: [-9, 9, -9],
+              rotate: [-1.1, 1.1, -1.1],
+            }}
+            transition={{
+              duration: 5.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="relative flex flex-col items-center"
+          >
+            <img
+              src={imageSrc}
+              alt={productName}
+              draggable={false}
+              className="h-[330px] w-auto object-contain drop-shadow-[0_28px_38px_rgba(0,0,0,0.85)] sm:h-[420px] lg:h-[510px]"
+            />
+
+            {/* Soft Ground Contact Shadow */}
+            <motion.div
+              animate={{
+                scaleX: [0.92, 1.06, 0.92],
+                opacity: [0.55, 0.35, 0.55],
+              }}
+              transition={{
+                duration: 5.2,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="-mt-4 h-4 w-44 rounded-full bg-black/80 blur-md sm:w-56"
+            />
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
