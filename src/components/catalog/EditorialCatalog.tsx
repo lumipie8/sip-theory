@@ -15,84 +15,6 @@ function isSortOrder(value: string): value is SortOrder {
   );
 }
 
-function StudioDrinkVisual({
-  color,
-  accent,
-  label,
-}: {
-  color: string;
-  accent: string;
-  label: string;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="relative flex h-72 items-center justify-center overflow-hidden bg-[#0D0D11] sm:h-80"
-      style={{
-        background: `radial-gradient(ellipse at 50% 62%, ${color}48 0%, transparent 42%), linear-gradient(145deg, #111115, #09090B 72%)`,
-      }}
-    >
-      <div
-        className="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-[70px]"
-        style={{ backgroundColor: color }}
-      />
-      <div className="absolute inset-x-8 top-8 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-      <span className="absolute left-5 top-5 font-[family-name:var(--font-jetbrains)] text-[10px] tracking-[0.18em] text-zinc-500">
-        SIP THEORY / {label}
-      </span>
-      <span className="absolute right-5 top-5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent }} />
-
-      <div className="relative h-[225px] w-[158px] drop-shadow-[0_24px_32px_rgba(0,0,0,0.55)]">
-        <div className="absolute inset-x-3 bottom-1 top-4 overflow-hidden rounded-b-[2.4rem] border-x border-b border-white/40 bg-white/[0.04] shadow-[inset_9px_0_16px_rgba(255,255,255,0.08),inset_-8px_0_14px_rgba(255,255,255,0.06)] [clip-path:polygon(3%_0,97%_0,82%_100%,18%_100%)]">
-          <div
-            className="absolute inset-x-0 bottom-0 h-[78%]"
-            style={{
-              background: `linear-gradient(180deg, ${accent} 0%, ${color} 15%, ${color} 58%, #171216 100%)`,
-            }}
-          />
-          <div
-            className="absolute inset-x-0 top-[22%] h-2.5 opacity-90"
-            style={{
-              background: `linear-gradient(90deg, transparent, ${accent}, #F4E7D1, ${accent}, transparent)`,
-              boxShadow: `0 0 16px ${accent}88`,
-            }}
-          />
-          <div className="absolute left-[22%] top-[29%] h-7 w-8 rotate-[-12deg] rounded-lg border border-white/45 bg-white/35 shadow-[inset_2px_2px_7px_rgba(255,255,255,0.55),0_3px_8px_rgba(0,0,0,0.18)] backdrop-blur-sm" />
-          <div className="absolute right-[20%] top-[37%] h-8 w-9 rotate-[14deg] rounded-lg border border-white/40 bg-white/25 shadow-[inset_2px_2px_7px_rgba(255,255,255,0.5),0_3px_8px_rgba(0,0,0,0.2)] backdrop-blur-sm" />
-          <div className="absolute left-[38%] top-[47%] h-6 w-7 rotate-[8deg] rounded-lg border border-white/35 bg-white/20 shadow-[inset_2px_2px_7px_rgba(255,255,255,0.45)] backdrop-blur-sm" />
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap border-y border-white/35 px-3 py-1 text-center">
-            <p className="font-[family-name:var(--font-syne)] text-[9px] font-bold tracking-[0.2em] text-white/90">
-              SIP THEORY
-            </p>
-            <p className="mt-0.5 font-[family-name:var(--font-jetbrains)] text-[6px] tracking-[0.12em] text-white/60">
-              SMALL BATCH / 350 ML
-            </p>
-          </div>
-          <div className="absolute bottom-3 left-[18%] h-20 w-3 rotate-3 rounded-full bg-gradient-to-r from-white/25 to-transparent blur-[2px]" />
-        </div>
-
-        <div className="absolute left-2 right-2 top-2 h-5 rounded-[50%] border border-white/55 bg-gradient-to-b from-white/20 to-white/[0.04] shadow-[0_0_15px_rgba(255,255,255,0.12)]" />
-        <div
-          className="absolute left-1/2 top-[-4px] h-[94px] w-2 -translate-x-1/2 -rotate-[9deg] rounded-full"
-          style={{
-            background: `linear-gradient(90deg, #323238, ${accent}, #202024)`,
-            boxShadow: `0 0 12px ${accent}55`,
-          }}
-        />
-        <div className="absolute bottom-0 left-[17%] right-[17%] h-2 rounded-[50%] border border-white/25 bg-white/10 blur-[1px]" />
-      </div>
-
-      <div className="absolute bottom-5 left-5 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-zinc-500">
-        <span className="h-px w-5" style={{ backgroundColor: accent }} />
-        Studio pour · chilled
-      </div>
-      <div className="absolute bottom-5 right-5 font-[family-name:var(--font-jetbrains)] text-[9px] tracking-wider text-zinc-500">
-        {label} / 06
-      </div>
-    </div>
-  );
-}
-
 export default function EditorialCatalog() {
   const { products, setActiveProduct, addToCart } = useCommerceStore();
   const [query, setQuery] = useState("");
@@ -211,11 +133,18 @@ export default function EditorialCatalog() {
               }`}
             >
               <div>
-                <StudioDrinkVisual
-                  color={product.theme.liquidColor}
-                  accent={product.theme.accentColor}
-                  label={product.indexNumber}
-                />
+                <div className="relative flex h-72 items-center justify-center sm:h-80">
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-[58%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[70px]"
+                    style={{ backgroundColor: product.theme.accentColor }}
+                  />
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="relative z-10 h-full max-h-80 w-auto max-w-full object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.55)] transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-1"
+                  />
+                </div>
                 <div className="mt-5 flex items-start justify-between gap-4">
                   <div>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">

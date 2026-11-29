@@ -29,6 +29,7 @@ export interface Product {
   id: string;
   indexNumber: string;
   name: string;
+  image: string;
   category: ProductCategory;
   tagline: string;
   description: string;

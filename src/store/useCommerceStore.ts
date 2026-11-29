@@ -251,7 +251,7 @@ export const useCommerceStore = create<CommerceStore>()(
       },
     }),
     {
-      name: "sip-theory-commerce",
+      name: "siptheory_products_v2",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({

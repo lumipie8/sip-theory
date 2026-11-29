@@ -14,6 +14,7 @@ interface HeroStudioStageProps {
   imageSrc: string;
   productName: string;
   theme: FlavorTheme;
+  active?: boolean;
   onSwipeNext?: () => void;
   onSwipePrev?: () => void;
 }
@@ -22,6 +23,7 @@ export default function HeroCanvas({
   imageSrc,
   productName,
   theme,
+  active = true,
   onSwipeNext,
   onSwipePrev,
 }: HeroStudioStageProps) {
@@ -99,15 +101,19 @@ export default function HeroCanvas({
               backgroundColor: theme.accentColor,
               boxShadow: `0 0 ${sp.size * 3}px ${theme.accentColor}`,
             }}
-            animate={{
-              opacity: [0.15, 0.85, 0.15],
-              y: [0, -14, 0],
-              scale: [0.85, 1.25, 0.85],
-            }}
+            animate={
+              active
+                ? {
+                    opacity: [0.15, 0.85, 0.15],
+                    y: [0, -14, 0],
+                    scale: [0.85, 1.25, 0.85],
+                  }
+                : { opacity: 0.15, y: 0, scale: 0.85 }
+            }
             transition={{
               duration: sp.duration,
               delay: sp.delay,
-              repeat: Infinity,
+              repeat: active ? Infinity : 0,
               ease: "easeInOut",
             }}
             className="absolute rounded-full"
@@ -135,13 +141,14 @@ export default function HeroCanvas({
         >
           {/* Continuous Organic Levitation Loop */}
           <motion.div
-            animate={{
-              y: [-9, 9, -9],
-              rotate: [-1.1, 1.1, -1.1],
-            }}
+            animate={
+              active
+                ? { y: [-9, 9, -9], rotate: [-1.1, 1.1, -1.1] }
+                : { y: 0, rotate: 0 }
+            }
             transition={{
               duration: 5.2,
-              repeat: Infinity,
+              repeat: active ? Infinity : 0,
               ease: "easeInOut",
             }}
             className="relative flex flex-col items-center"

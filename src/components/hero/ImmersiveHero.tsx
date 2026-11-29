@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Minus, Plus, Sparkles } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import type { DrinkSize, IceLevel, SugarLevel } from "@/types/ecommerce";
-
-const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
+import HeroCanvas from "./HeroCanvas";
 
 export default function ImmersiveHero() {
   const { products, activeProductId, setActiveProduct, addToCart } =
@@ -157,11 +162,33 @@ export default function ImmersiveHero() {
         </div>
 
         <div className="relative h-[380px] touch-pan-y sm:h-[470px] lg:col-span-6 lg:h-[620px]">
-          <HeroCanvas theme={product.theme} active={isVisible} />
+          <HeroCanvas
+            imageSrc={product.image}
+            productName={product.name}
+            theme={product.theme}
+            active={isVisible}
+            onSwipeNext={() =>
+              setActiveProduct(
+                products[(activeIndex + 1) % products.length].id,
+              )
+            }
+            onSwipePrev={() =>
+              setActiveProduct(
+                products[(activeIndex - 1 + products.length) % products.length]
+                  .id,
+              )
+            }
+          />
           <span
-            className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-zinc-950/60 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-zinc-400 backdrop-blur-sm"
+            className="absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-zinc-400"
           >
-            Interactive 3D Render • Stok {product.stock} cup
+            <motion.span
+              animate={{ x: [0, 3, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <ArrowLeftRight className="h-3 w-3" />
+            </motion.span>
+            SWIPE OR DRAG TO EXPLORE • STOK {product.stock} CUP
           </span>
         </div>
 
@@ -343,9 +370,11 @@ export default function ImmersiveHero() {
                     : undefined
                 }
               >
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: item.theme.liquidColor }}
+                <img
+                  src={item.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-8 w-8 object-contain drop-shadow-[0_3px_5px_rgba(0,0,0,0.5)]"
                 />
                 <span>{item.name}</span>
               </button>
